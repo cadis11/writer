@@ -66,7 +66,7 @@ module.exports = {
     },
     work: {
       title: T("Awards, research, journalism and training | Dr. Vijay Prasad Mishra", "पुरस्कार, अनुसन्धान, पत्रकारिता र प्रशिक्षण | डा. विजय प्रसाद मिश्र"),
-      description: T("Three national journalism awards, research and impact studies, editing and media roles, and training of journalists and volunteers in more than 50 districts.", "तीन पत्रकारिता पुरस्कार, अनुसन्धान र प्रभाव अध्ययन, सम्पादन तथा सञ्चार क्षेत्रका भूमिका, र ५० भन्दा बढी जिल्लामा गरिएको प्रशिक्षण।"),
+      description: T("Three journalism awards, research and impact studies, editing and media roles, and training of journalists and volunteers in more than 50 districts.", "तीन पत्रकारिता पुरस्कार, अनुसन्धान र प्रभाव अध्ययन, सम्पादन तथा सञ्चार क्षेत्रका भूमिका, र ५० भन्दा बढी जिल्लामा गरिएको प्रशिक्षण।"),
       heading: T("Awards and work", "पुरस्कार र कार्य"),
       intro: T("Journalism awards, years in newsrooms, research for national and international organisations, and training across the country.", "पत्रकारिताका पुरस्कार, समाचारकक्षका वर्षहरू, राष्ट्रिय तथा अन्तर्राष्ट्रिय संस्थाका लागि गरिएको अनुसन्धान, र देशभर गरिएको प्रशिक्षण।")
     },
@@ -166,7 +166,7 @@ module.exports = {
     /* work */
     workIndexLabel: T("On this page", "यस पृष्ठमा"),
     districtsStat: T("districts where he has trained journalists, volunteers and activists", "जिल्लामा उनले पत्रकार, स्वयंसेवक र अभियन्तालाई प्रशिक्षण दिएका छन्"),
-    awardsLead: T("National journalism awards.", "राष्ट्रिय पत्रकारिता पुरस्कार।"),
+    awardsLead: T("Journalism awards.", "पत्रकारिता पुरस्कार।"),
     trainingReceived: T("Training received", "प्राप्त प्रशिक्षण"),
     trainingGiven: T("Training he gives", "उनले दिने प्रशिक्षण"),
     trainingPlaces: T("Some of the places", "केही स्थान"),
@@ -219,7 +219,7 @@ module.exports = {
     // Slugs of the books shown in the strip under the featured book (first 4 are used).
     bookStrip: ["modern-history-of-the-world", "archival-science-manuscriptology", "nepali-samajbad", "samachar"],
     themesLead: T("Five fields, one habit: looking closely at sources, places and people.", "पाँच क्षेत्र, एउटै बानी: स्रोत, ठाउँ र मानिसलाई नजिकबाट हेर्ने।"),
-    awardsLead: T("Three national journalism awards, from 2060 to 2070 B.S.", "वि.सं. २०६० देखि २०७० सम्म तीन राष्ट्रिय पत्रकारिता पुरस्कार।"),
+    awardsLead: T("Three journalism awards, from 2060 to 2070 B.S.", "वि.सं. २०६० देखि २०७० सम्म तीन पत्रकारिता पुरस्कार।"),
     researchLead: T("Studies for the National Planning Commission, ActionAid Nepal, Save the Children and the Nepal Madhes Foundation, among others.", "राष्ट्रिय योजना आयोग, एक्सनएड नेपाल, सेभ द चिल्ड्रेन र नेपाल मधेश फाउन्डेसनलगायत संस्थाका लागि गरिएका अध्ययन।"),
     // ids from work.research groups
     researchPicks: ["sunsari-morang", "madhes-sources", "volunteerism-thought", "siraha-change"]
@@ -253,7 +253,7 @@ module.exports = {
       { label: T("Born", "जन्म"), value: T("2025 B.S. (1968), Siraha", "वि.सं. २०२५ (सन् १९६८), सिरहा") },
       { label: T("Lives in", "बसोबास"), value: T("Lalitpur", "ललितपुर") },
       { label: T("Works in", "कामको भाषा"), value: T("Nepali, Maithili, English", "नेपाली, मैथिली, अङ्ग्रेजी") },
-      { label: T("Awards", "पुरस्कार"), value: T("Three national journalism awards", "पत्रकारिताका तीन राष्ट्रिय पुरस्कार") },
+      { label: T("Awards", "पुरस्कार"), value: T("Three journalism awards", "पत्रकारिताका तीन पुरस्कार") },
       { label: T("Training", "प्रशिक्षण"), value: T("Trainer in more than 50 districts", "५० भन्दा बढी जिल्लामा प्रशिक्षक") }
     ],
     // when: { bs: 2049 } | { bs: [2050, 2054] } | { bs: [2074, "present"] } | { text: T(..) }.  kind: life | education | teaching | journalism | award
@@ -370,20 +370,20 @@ module.exports = {
       keywords: [T("Archival science", "अभिलेख विज्ञान"), T("Manuscriptology", "पाण्डुलिपिशास्त्र"), T("Primary sources", "प्राथमिक स्रोत")],
       summary: T("Archives and manuscripts are the raw material of history, and he has written a book on how they are studied.", "अभिलेख र पाण्डुलिपि इतिहासका कच्चा सामग्री हुन्, र तिनको अध्ययन कसरी गरिन्छ भन्नेबारे उनले पुस्तक लेखेका छन्।"),
       body: [
-        T("Historians depend on documents that someone kept, catalogued or copied by hand. His book Archival Science and Manuscriptology is a work in this field, written from within the Central Department of History at Tribhuvan University.",
-          "इतिहासकारले कसैले जोगाएका, सूचीकरण गरेका वा हातले प्रतिलिपि गरेका कागजातमा भर पर्नुपर्छ। उनको पुस्तक अभिलेख विज्ञान र पाण्डुलिपिशास्त्र यही क्षेत्रको काम हो, जो त्रिभुवन विश्वविद्यालयको इतिहास केन्द्रीय विभागबाट लेखिएको हो।")
+        T("Historians depend on documents that someone kept, catalogued or copied by hand. His book Archival Science and Manuscriptology is a work in this field.",
+          "इतिहासकारले कसैले जोगाएका, सूचीकरण गरेका वा हातले प्रतिलिपि गरेका कागजातमा भर पर्नुपर्छ। उनको पुस्तक अभिलेख विज्ञान र पाण्डुलिपिशास्त्र यही क्षेत्रको काम हो।")
       ],
       bookSlugs: ["archival-science-manuscriptology"]
     },
     {
       id: "journalism-media", title: T("Journalism and media", "पत्रकारिता र सञ्चार"),
-      keywords: [T("News reporting", "समाचार लेखन"), T("Peace journalism", "शान्ति पत्रकारिता"), T("Press law", "प्रेस कानुन"), T("Training", "तालिम")],
-      summary: T("Reporter, editor and trainer of journalists, with three national journalism awards.", "पत्रकार, सम्पादक र पत्रकारका प्रशिक्षक; पत्रकारिताका तीन राष्ट्रिय पुरस्कारका विजेता।"),
+      keywords: [T("News reporting", "समाचार लेखन"), T("Press law", "प्रेस कानुन"), T("Training", "तालिम")],
+      summary: T("Reporter, editor and trainer of journalists, with three journalism awards.", "पत्रकार, सम्पादक र पत्रकारका प्रशिक्षक; पत्रकारिताका तीन पुरस्कारका विजेता।"),
       body: [
         T("He reported for Kantipur Publications from Siraha and edited the weekly Nawa Jagriti for more than two decades. His book Samachar is about news itself.",
           "उनले सिरहाबाट कान्तिपुर पब्लिकेशन्सका लागि समाचार लेखे र दुई दशकभन्दा बढी समय नव जागृति साप्ताहिकको सम्पादन गरे। उनको पुस्तक समाचार समाचारकै बारेमा हो।"),
-        T("As a trainer he has taught pro-active news reporting (also in Maithili), feature and election reporting, rural and child journalism, press law and peace journalism. An investigation fellowship in 2013 looked at political killings in Saptari district.",
-          "प्रशिक्षकका रूपमा उनले सक्रिय समाचार लेखन (मैथिलीमा समेत), फिचर र निर्वाचन रिपोर्टिङ, ग्रामीण र बाल पत्रकारिता, प्रेस कानुन र शान्ति पत्रकारिता सिकाएका छन्। सन् २०१३ को एउटा अनुसन्धानमूलक फेलोसिपमा उनले सप्तरी जिल्लाका राजनीतिक हत्याको अध्ययन गरे।")
+        T("As a trainer he has taught pro-active news reporting (also in Maithili), feature and election reporting, rural and child journalism and press law. An investigation fellowship in 2013 looked at political killings in Saptari district.",
+          "प्रशिक्षकका रूपमा उनले सक्रिय समाचार लेखन (मैथिलीमा समेत), फिचर र निर्वाचन रिपोर्टिङ, ग्रामीण तथा बाल पत्रकारिता र प्रेस कानुन सिकाएका छन्। सन् २०१३ को एउटा अनुसन्धानमूलक फेलोसिपमा उनले सप्तरी जिल्लाका राजनीतिक हत्याको अध्ययन गरे।")
       ],
       bookSlugs: ["samachar", "training-programme-guide"]
     },
@@ -392,8 +392,8 @@ module.exports = {
       keywords: [T("Nepali socialism", "नेपाली समाजवाद"), T("Local government", "स्थानीय सरकार"), T("Monarchy", "राजतन्त्र"), T("Harkabad", "हर्कवाद")],
       summary: T("Books on political ideas in Nepal, from socialism and the monarchy to BPism for local governments, and Harkabad.", "नेपालका राजनीतिक विचारबारे पुस्तक: समाजवाद र राजतन्त्रदेखि स्थानीय सरकारका लागि बीपीवादसम्म, र हर्कवाद।"),
       body: [
-        T("Several of his books address political questions directly: Nepali Samajbad, 101 Reasons the Monarchy Could Return, and BPism for Local Government. His best-known book, Harkabad, is also listed in this field.",
-          "उनका कैयौँ पुस्तकले राजनीतिक प्रश्नलाई सीधै सम्बोधन गर्छन्: नेपाली समाजवाद, राजतन्त्र फर्किन सक्ने १०१ कारणहरु, र स्थानीय सरकारका लागि बीपीवाद। उनको सबैभन्दा चर्चित पुस्तक हर्कवाद पनि यही क्षेत्रमा राखिएको छ।"),
+        T("Several of his books address political questions directly: Nepali Samajbad, 101 Reasons the Monarchy Could Return, and BPism for Local Government. His flagship book, Harkabad, is also listed in this field.",
+          "उनका केही पुस्तकले राजनीतिक प्रश्नलाई सीधै सम्बोधन गर्छन्: नेपाली समाजवाद, राजतन्त्र फर्किन सक्ने १०१ कारणहरु, र स्थानीय सरकारका लागि बीपीवाद। उनको प्रमुख पुस्तक हर्कवाद पनि यही क्षेत्रमा राखिएको छ।"),
         T("He has also worked on governance in practice: assessing the Minimum Conditions of four village development committees in Morang, and leading training on human rights, democracy and conflict management.",
           "उनले शासनलाई व्यवहारमा पनि हेरेका छन्: मोरङका चार गाउँ विकास समितिको न्यूनतम सर्त मूल्याङ्कन, र मानव अधिकार, लोकतन्त्र तथा द्वन्द्व व्यवस्थापनसम्बन्धी तालिम।")
       ],
