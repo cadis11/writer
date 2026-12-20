@@ -21,7 +21,7 @@ module.exports = {
       ne: ["विजय प्रसाद मिश्र", "नेपाली इतिहासकार", "मधेश आन्दोलन", "हर्कवाद", "त्रिभुवन विश्वविद्यालय", "नेपाली पत्रकारिता", "अभिलेख विज्ञान", "सिरहा"]
     },
     // Public address of the site. Used for canonical links, Open Graph and sitemap.xml. Correct it after deploy.
-    siteUrl: "https://writer-cadis11.vercel.app",
+    siteUrl: "https://writer-azure.vercel.app",
     email: "vijaymishra40@gmail.com",
     copyrightYear: 2026,
     monogram: "मि",
