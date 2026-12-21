@@ -230,7 +230,7 @@ html[data-lang="ne"] .cv-sm { font-size: 8.8cqw; }
 html[data-lang="ne"] .cv-author { font-size: 4.6cqw; }
 
 .portrait { display: block; width: 100%; }
-.portrait img { width: 100%; height: auto; border-radius: 6px; box-shadow: var(--shadow); }
+.portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 999px 999px 6px 6px; box-shadow: var(--shadow); border: 1px solid var(--rule-strong); }
 .portrait figcaption { font-family: var(--sans); font-size: .84rem; color: var(--muted); margin-top: .5rem; }
 .portrait-mono { container-type: inline-size; aspect-ratio: 4 / 5; border-radius: 999px 999px 6px 6px; position: relative; background: linear-gradient(170deg, var(--paper-2), color-mix(in srgb, var(--paper-2) 80%, var(--accent) 20%)); border: 1px solid var(--rule-strong); overflow: hidden; }
 .portrait-mono::after { content: ""; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px 999px 3px 3px; pointer-events: none; }
@@ -564,6 +564,7 @@ html[data-lang="ne"] .sub-title { font-size: .95rem; }
   .cover, .portrait-mono { box-shadow: none; border: 1px solid #000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .site-footer { background: none; color: #000; padding-top: 1rem; }
   .site-footer a { color: #000; }
+  .portrait img { box-shadow: none; border: 1px solid #000; max-width: 55mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .about-side { position: static; }
   .theme, .award-card, .group, .book-item { break-inside: avoid; }
 }

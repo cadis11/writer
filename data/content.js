@@ -228,7 +228,7 @@ module.exports = {
   /* ------------------------------------------------------------------ about */
   about: {
     portrait: {
-      src: null, // later: "assets/img/portrait.jpg" (a real photograph; the monogram is then replaced)
+      src: "assets/img/portrait.jpg", width: 682, height: 853,
       alt: T("Portrait of Dr. Vijay Prasad Mishra", "डा. विजय प्रसाद मिश्रको तस्बिर"),
       credit: null // optional T("...", "...")
     },
