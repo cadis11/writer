@@ -584,8 +584,8 @@ module.exports = {
       title: T("Historical Analysis of the Term Terai Madhesh", "तराई मधेस शब्दको ऐतिहासिक विश्लेषण"),
       citeTitle: "Historical Analysis of the Term Terai Madhesh",
       summary: T(
-        "Compares the two names for the plains south of the Churia range, Madhesh and Terai, through the way Nepali dictionaries define them and the way older documents use them. It argues that Madhesh became familiar through the Madhesh movement, while Terai has the longer written record, citing the Sugauli Treaty of 1815 and a document of 1816.",
-        "चुरे श्रृङ्खलाको दक्षिणका समथर भूभागका दुई नाम, मधेस र तराईलाई नेपाली शब्दकोशले गरेको परिभाषा र पुराना कागजातमा भएको प्रयोगका आधारमा यस लेखले तुलना गर्छ। मधेस नाम मधेस आन्दोलनपछि चलनचल्तीमा आएको र तराईको लिखित प्रमाण बढी पुरानो रहेको तर्क गर्दै यसले सन् १८१५ को सुगौली सन्धि र सन् १८१६ को एउटा कागजको उदाहरण दिन्छ।"),
+        "Compares the two names for the plains south of the Churia range, Madhesh and Terai, through the way Nepali dictionaries define them and the way older documents use them. It notes that Madhesh was popularised by the Madhesh movement and is now in official use, while Terai appears in the historical record through the Sugauli Treaty of 1815 and a document of 1816.",
+        "चुरे श्रृङ्खलाको दक्षिणका समथर भूभागका दुई नाम, मधेश र तराईलाई नेपाली शब्दकोशले गरेको परिभाषा र पुराना कागजातमा भएको प्रयोगका आधारमा यस लेखले तुलना गर्छ। मधेश शब्द मधेश आन्दोलनपछि चलनचल्तीमा आएको र अहिले आधिकारिक प्रयोगमा रहेको तथा तराई शब्द सन् १८१५ को सुगौली सन्धि र सन् १८१६ को एउटा कागजमार्फत ऐतिहासिक अभिलेखमा देखिएको कुरा यसमा उल्लेख छ।"),
       venue: T("Historical Journal", "हिस्टोरिकल जर्नल"),
       venueEn: "Historical Journal", issn: "2467-9216",
       volume: "13", issue: "1", pages: "57-64", year: 2022, date: "2022-07-04",
