@@ -8,6 +8,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const ROOT = __dirname;
 const D = require(path.join(ROOT, 'data', 'content.js'));
 
@@ -72,14 +73,22 @@ function dateT(iso) {
 
 /* ------------------------------------------------------------------ data maps and validation */
 const GALLERY_ON = !!(D.features && D.features.gallery && D.gallery.items.length);
+/* items with status "hold" stay in data/content.js but are never built or linked */
+const isHold = (x) => x.status === 'hold';
+const ARTICLES = D.articles.filter((a) => !isHold(a));
+const VIDEOS = (D.videos || []).filter((v) => !isHold(v));
+const HELD = { articles: D.articles.filter(isHold), videos: (D.videos || []).filter(isHold) };
+const VIDEOS_ON = VIDEOS.length > 0;
 const NAV = D.nav.slice();
-if (GALLERY_ON) {
-  const at = NAV.findIndex((n) => n.key === 'contact');
-  NAV.splice(at < 0 ? NAV.length : at, 0, { key: 'gallery', label: D.pages.gallery.heading });
-}
-const PAGE_FILE = { home: 'index.html', about: 'about.html', books: 'books.html', themes: 'themes.html', work: 'work.html', articles: 'articles.html', gallery: 'gallery.html', contact: 'contact.html' };
+const insertBeforeContact = (item) => { const at = NAV.findIndex((n) => n.key === 'contact'); NAV.splice(at < 0 ? NAV.length : at, 0, item); };
+if (VIDEOS_ON) insertBeforeContact({ key: 'videos', label: D.pages.videos.heading });
+if (GALLERY_ON) insertBeforeContact({ key: 'gallery', label: D.pages.gallery.heading });
+/* menu labels are looked up by key, never by position */
+const navLabel = (key) => { const n = D.nav.find((x) => x.key === key); if (!n) throw new Error('nav key missing in data: ' + key); return n.label; };
+const PAGE_FILE = { home: 'index.html', about: 'about.html', books: 'books.html', themes: 'themes.html', work: 'work.html', articles: 'articles.html', videos: 'videos.html', gallery: 'gallery.html', contact: 'contact.html' };
 const bookBy = {}; D.books.forEach((b) => { if (bookBy[b.slug]) fail('duplicate book slug ' + b.slug); bookBy[b.slug] = b; });
-const articleBy = {}; D.articles.forEach((a) => { if (articleBy[a.slug]) fail('duplicate article slug ' + a.slug); articleBy[a.slug] = a; });
+const articleBy = {}; D.articles.forEach((a) => { if (articleBy[a.slug]) fail('duplicate article slug ' + a.slug); if (!isHold(a)) articleBy[a.slug] = a; });
+const videoIds = {}; (D.videos || []).forEach((v) => { if (videoIds[v.id]) fail('duplicate video id ' + v.id); videoIds[v.id] = true; });
 const genreBy = {}; D.genres.forEach((g) => { genreBy[g.id] = g; });
 const themeBy = {}; D.themes.forEach((t) => { themeBy[t.id] = t; });
 const themesOfBook = {}; D.books.forEach((b) => { themesOfBook[b.slug] = D.themes.filter((t) => t.bookSlugs.includes(b.slug)); });
@@ -129,15 +138,59 @@ function validate() {
   D.home.bookStrip.forEach((s) => { if (!bookBy[s]) fail('home.bookStrip unknown ' + s); });
   D.home.researchPicks.forEach((s) => { if (!researchBy[s]) fail('home.researchPicks unknown ' + s); });
   link(D.home.primaryCta.link, 'home.primaryCta'); link(D.home.secondaryCta.link, 'home.secondaryCta');
-  D.articles.forEach((a) => {
-    if (!/^[a-z0-9-]+$/.test(a.slug)) fail('bad article slug ' + a.slug);
-    if (a.kind && !D.ui.articleKinds[a.kind]) fail(a.slug + ': unknown kind ' + a.kind);
-    (a.themeIds || []).forEach((id) => { if (!themeBy[id]) fail(a.slug + ': unknown theme ' + id); });
-    if (a.bookSlug && !bookBy[a.bookSlug]) fail(a.slug + ': unknown bookSlug');
-    if (a.date) dateT(a.date);
-  });
+  validateMedia(link);
   D.gallery.items.forEach((i) => { if (!i.src || !i.width || !i.height) fail('gallery ' + i.id + ': src, width and height are required'); if (!isT(i.alt)) fail('gallery ' + i.id + ': alt'); });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(D.meta.email)) fail('meta.email invalid');
+}
+
+
+/* ------------------------------------------------------------------ articles and videos: validation */
+const HOST_OK = ['nepjol.info', 'doi.org', 'youtube.com', 'youtu.be'];
+const hostOk = (u) => { try { const h = new URL(u).hostname.toLowerCase(); return HOST_OK.some((x) => h === x || h.endsWith('.' + x)); } catch (e) { return false; } };
+const NAME_OK = /^Vij(ay|aya) Prasad Mishra$/;
+const exists = (p) => fs.existsSync(path.join(ROOT, p));
+const warnings = [];
+function validateMedia(link) {
+  D.articles.forEach((a) => {
+    const w = 'article ' + a.slug;
+    if (!/^[a-z0-9-]+$/.test(a.slug)) fail('bad article slug ' + a.slug);
+    if (a.status && !['published', 'hold'].includes(a.status)) fail(w + ': status must be "published" or "hold"');
+    if (a.kind && !D.ui.articleKinds[a.kind]) fail(w + ': unknown kind ' + a.kind);
+    if (a.genre && !genreBy[a.genre]) fail(w + ': unknown genre ' + a.genre);
+    (a.themeIds || []).forEach((id) => { if (!themeBy[id]) fail(w + ': unknown theme ' + id); });
+    if (a.bookSlug && !bookBy[a.bookSlug]) fail(w + ': unknown bookSlug');
+    if (a.date && !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) fail(w + ': date must be YYYY-MM-DD');
+    if (a.doi && !/^10\.\d{4,9}\/\S+$/.test(a.doi)) fail(w + ': doi must look like 10.1234/abc, without https://doi.org/');
+    if (a.url && !hostOk(a.url)) fail(w + ': url host not allowed (use nepjol.info, doi.org or youtube.com): ' + a.url);
+    if (a.pdf && !a.rightsNote) fail(w + ': a pdf needs a rightsNote (permission to host it)');
+    if (a.pdf) link(a.pdf, w + ' pdf');
+    if (a.thumb && !exists(a.thumb)) fail(w + ': thumbnail file missing ' + a.thumb);
+    if (isHold(a)) { warnings.push('HELD article "' + a.slug + '" (' + (a.publishedAs || '?') + ')' + (a.coauthors ? ' co-author(s): ' + a.coauthors.join(', ') : '') + ': not built'); return; }
+    if (!isT(a.title)) fail(w + ': title must be T(en, ne)');
+    if (!isT(a.summary)) fail(w + ': summary must be T(en, ne)');
+    else if (a.summary.en.length < 80) warnings.push(w + ': summary is short (under 80 characters)');
+    if (!a.url && !a.pdf) fail(w + ': needs url (NepJOL or DOI page) or pdf');
+    if (a.venue && !isT(a.venue)) fail(w + ': venue must be T(en, ne)');
+    if (a.venue && !a.venueEn) fail(w + ': venueEn (plain English journal name, used in citations) is required with venue');
+    if (!a.year && !a.date) fail(w + ': year is required');
+    if ((a.coauthors && a.coauthors.length) || (a.publishedAs && !NAME_OK.test(a.publishedAs))) { if (a.verified !== true) fail(w + ': verified: true is required (co-author or a different spelling of the name)'); }
+  });
+  (D.videos || []).forEach((v) => {
+    const w = 'video ' + v.id;
+    if (!/^[a-z0-9-]+$/.test(v.id)) fail('bad video id ' + v.id);
+    if (v.status && !['published', 'hold'].includes(v.status)) fail(w + ': status must be "published" or "hold"');
+    if (!/^[\w-]{11}$/.test(v.youtubeId || '')) fail(w + ': youtubeId must be 11 characters (letters, digits, - or _)');
+    if (!['video', 'short'].includes(v.format)) fail(w + ': format must be "video" or "short"');
+    if (v.kind && !D.ui.videoKinds[v.kind]) fail(w + ': unknown kind ' + v.kind);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date || '')) fail(w + ': date must be YYYY-MM-DD');
+    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(v.duration || '')) fail(w + ': duration must look like 0:31 or 1:02:03');
+    if (v.url && !hostOk(v.url)) fail(w + ': url host not allowed: ' + v.url);
+    (v.themeIds || []).forEach((id) => { if (!themeBy[id]) fail(w + ': unknown theme ' + id); });
+    if (v.thumb) { if (!exists(v.thumb)) fail(w + ': thumbnail file missing ' + v.thumb); if (!v.thumbW || !v.thumbH) fail(w + ': thumbW and thumbH are required with thumb'); if (!v.credit) fail(w + ': a thumbnail needs a credit line'); }
+    if (isHold(v)) { warnings.push('HELD video "' + v.id + '" (' + v.youtubeId + ', ' + v.duration + '): not built'); return; }
+    if (v.verified !== true) fail(w + ': verified: true is required to publish (watch it and confirm it is Dr. Mishra)');
+    ['title', 'channel', 'summary', 'credit'].forEach((k) => { if (!isT(v[k])) fail(w + ': ' + k + ' must be T(en, ne)'); });
+  });
 }
 
 /* ------------------------------------------------------------------ links and paths */
@@ -286,7 +339,7 @@ function layout(o) {
   const { file, key } = o;
   const css = asset(file, 'css/styles.css'), js = asset(file, 'js/main.js'), fav = asset(file, 'assets/favicon.svg');
   return '<!DOCTYPE html>\n<html lang="en" data-lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    metaTags(file, o) +
+    metaTags(file, o) + (o.head || '') +
     '<meta name="theme-color" content="#f6f0e3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">\n' +
     '<link rel="icon" type="image/svg+xml" href="' + fav + '">\n<link rel="apple-touch-icon" href="' + asset(file, 'assets/apple-touch-icon.png') + '">\n' +
     '<script>' + HEAD_SCRIPT + '</script>\n' +
@@ -350,7 +403,7 @@ function pageHome() {
   const gal = GALLERY_ON ? gallery_teaser(file) : '';
   const cta = '<section class="cta-band" aria-labelledby="cta-h"><div class="wrap cta-inner"><h2 id="cta-h" class="cta-title">' + bi(D.pages.contact.heading) + '</h2>' + bi(D.pages.contact.intro, 'p') +
     '<p>' + aFile(file, 'contact.html', bi(D.ui.writeEmail) + ARROW, 'btn btn-light') + '</p></div></section>';
-  return layout({ file, key: 'home', title: D.pages.home.title, desc: D.pages.home.description, body: hero + featured + about + books + themes + awards + gal + cta, jsonld: [personLd(), { '@context': 'https://schema.org', '@type': 'WebSite', name: D.meta.siteTitle.en, url: absUrl('index.html'), inLanguage: ['en', 'ne'] }] });
+  return layout({ file, key: 'home', title: D.pages.home.title, desc: D.pages.home.description, body: hero + featured + about + books + homeRecent(file) + themes + awards + gal + cta, jsonld: [personLd(), { '@context': 'https://schema.org', '@type': 'WebSite', name: D.meta.siteTitle.en, url: absUrl('index.html'), inLanguage: ['en', 'ne'] }] });
 }
 
 function editionsBlock(b) {
@@ -416,10 +469,10 @@ function pageBook(b, idx) {
   if (b.excerpt) secs.push('<section class="b-sec" aria-labelledby="ex-h"><h2 class="sec-title sec-small" id="ex-h">' + bi(D.ui.excerptLabel) + '</h2><div class="excerpt prose">' + paras(b.excerpt) + '</div></section>');
   if (themes.length) secs.push('<section class="b-sec" aria-labelledby="rel-h"><h2 class="sec-title sec-small" id="rel-h">' + bi(D.ui.relatedThemes) + '</h2><ul class="theme-links">' +
     themes.map((t) => '<li><a href="' + esc(relPath(file, 'themes.html')) + '#theme-' + t.id + '">' + bi(t.title) + '</a>' + bi(t.summary, 'span', 'tl-sum') + '</li>').join('') + '</ul></section>');
-  const pn = '<nav class="pn" aria-label="' + esc(D.nav[2].label.en) + '" data-label-en="' + esc(D.nav[2].label.en) + '" data-label-ne="' + esc(D.nav[2].label.ne) + '">' +
+  const pn = '<nav class="pn" aria-label="' + esc(navLabel('books').en) + '" data-label-en="' + esc(navLabel('books').en) + '" data-label-ne="' + esc(navLabel('books').ne) + '">' +
     (prev ? aFile(file, 'books/' + prev.slug + '.html', '<span class="pn-k">&larr; ' + bi(D.ui.prevBook) + '</span><span class="pn-t">' + bi(prev.title) + '</span>', 'pn-prev', 'rel="prev"') : aFile(file, 'books.html', '<span class="pn-k">&larr;</span><span class="pn-t">' + bi(D.ui.allBooks) + '</span>', 'pn-prev')) +
     (next ? aFile(file, 'books/' + next.slug + '.html', '<span class="pn-k">' + bi(D.ui.nextBook) + ' &rarr;</span><span class="pn-t">' + bi(next.title) + '</span>', 'pn-next', 'rel="next"') : aFile(file, 'books.html', '<span class="pn-k">&rarr;</span><span class="pn-t">' + bi(D.ui.allBooks) + '</span>', 'pn-next')) + '</nav>';
-  const body = '<div class="page-head book-head"><div class="wrap">' + crumbs(file, [{ file: 'books.html', label: D.nav[2].label }, { file, label: b.title }]) + '</div></div>' +
+  const body = '<div class="page-head book-head"><div class="wrap">' + crumbs(file, [{ file: 'books.html', label: navLabel('books') }, { file, label: b.title }]) + '</div></div>' +
     '<article class="wrap book-page"><div class="book-hero"><div class="book-cover">' + cover(b, { from: file, eager: true }) + '</div><div class="book-info">' +
     bi(g.label, 'p', 'eyebrow') + '<h1 class="page-title book-title">' + bi(b.title) + '</h1>' + (b.subtitle ? bi(b.subtitle, 'p', 'lede') : '') +
     '<p class="by">' + bi(D.ui.byAuthor) + ' ' + bi(D.meta.authorName) + '</p>' + dl +
@@ -436,7 +489,7 @@ function pageBook(b, idx) {
   if (b.cover) bk.image = D.meta.siteUrl.replace(/\/+$/, '') + '/' + b.cover;
   const ttl = T(b.title.en + ' | Dr. Vijay Prasad Mishra', b.title.ne + ' | डा. विजय प्रसाद मिश्र');
   const desc = b.summary ? T(b.summary.en + ' A book by Dr. Vijay Prasad Mishra.', b.summary.ne + ' डा. विजय प्रसाद मिश्रको पुस्तक।') : T('A book by Dr. Vijay Prasad Mishra.', 'डा. विजय प्रसाद मिश्रको पुस्तक।');
-  return layout({ file, key: 'books', bodyClass: 'book', title: ttl, desc, body, ogType: 'book', jsonld: [personLd(), bk, crumbLd([D.ui.breadcrumbHome, D.nav[2].label, b.title])] });
+  return layout({ file, key: 'books', bodyClass: 'book', title: ttl, desc, body, ogType: 'book', jsonld: [personLd(), bk, crumbLd([D.ui.breadcrumbHome, navLabel('books'), b.title])] });
 }
 
 function pageThemes() {
@@ -480,42 +533,166 @@ function pageWork() {
   return layout({ file, key: 'work', title: D.pages.work.title, desc: D.pages.work.description, body, jsonld: [crumbLd([D.ui.breadcrumbHome, D.pages.work.heading])] });
 }
 
+/* ---- articles ---- */
+const yearT = (y) => ({ en: String(y), ne: dev(y) });
+const articleYear = (a) => a.year || +String(a.date).slice(0, 4);
+const kindT = (a) => D.ui.articleKinds[a.kind || 'article'];
+const langNameT = (l) => (l === 'en' ? T('English', 'अङ्ग्रेजी') : T('Nepali', 'नेपाली'));
+const venueLine = (a) => {
+  if (!a.venue) return '';
+  let s = bi(a.venue);
+  if (a.volume) {
+    const vi = fill(D.ui.volIssueFmt, { v: a.volume, n: a.issue || '' });
+    s += '<span aria-hidden="true"> · </span>' + bi(a.issue ? vi : T('Vol. ' + a.volume, 'खण्ड ' + dev(a.volume)));
+  }
+  return s + '<span aria-hidden="true"> · </span>' + bi(yearT(articleYear(a)));
+};
+const doiUrl = (a) => 'https://doi.org/' + a.doi;
+
+/* Typographic thumbnail built from the title (the same idea as the book covers). No scraped images. */
+function articleThumb(a) {
+  const g = genreBy[a.genre || 'history'];
+  const titles = LANGS.map((l) => '<span lang="' + l + '" class="at-title at-' + lenClass(a.title[l]) + '">' + esc(a.title[l]) + '</span>').join('');
+  return '<span class="ar-thumb tone-' + g.tone + '" aria-hidden="true"><span class="at-frame"><span class="at-kind">' + bi(kindT(a)) + '</span><span class="at-mid">' + titles + '</span>' +
+    '<span class="at-foot"><span class="at-venue">' + (a.venue ? bi(a.venue) : '') + '</span><span class="at-year">' + bi(yearT(articleYear(a))) + '</span></span></span></span>';
+}
+function citeText(a) {
+  const parts = (a.publishedAs || D.meta.authorName.en).split(/\s+/), last = parts.pop();
+  let names = last + ', ' + parts.map((x) => x[0] + '.').join(' ');
+  (a.coauthors || []).forEach((c) => { const q = c.split(/\s+/), l = q.pop(); names += ', ' + l + ', ' + q.map((x) => x[0] + '.').join(' '); });
+  return names + ' (' + articleYear(a) + '). ' + (a.citeTitle || a.title.en) + '. ' + (a.venueEn || '') + (a.volume ? ', ' + a.volume + (a.issue ? '(' + a.issue + ')' : '') : '') +
+    (a.pages ? ', ' + a.pages.replace('-', '\u2013') : '') + '. ' + (a.doi ? doiUrl(a) : a.url || '');
+}
+function articleButtons(from, a, small) {
+  const out = [];
+  const sz = small ? ' btn-small' : '';
+  if (a.url) out.push(A(from, a.url, bi(D.ui.readOnNepjol) + EXT + extNote(), 'btn' + sz));
+  if (a.doi) out.push(A(from, doiUrl(a), bi(D.ui.doiLabel) + EXT + extNote(), 'btn btn-ghost' + sz));
+  if (a.pdf) out.push(A(from, a.pdf, bi(D.ui.openPdf), 'btn btn-ghost' + sz, 'download'));
+  return out.join('');
+}
+const themeTags = (from, a) => (a.themeIds && a.themeIds.length ? '<ul class="ar-tags" aria-label="' + esc(D.ui.themesLabel.en) + '" data-label-en="' + esc(D.ui.themesLabel.en) + '" data-label-ne="' + esc(D.ui.themesLabel.ne) + '">' +
+  a.themeIds.map((id) => '<li>' + aFile(from, 'themes.html#theme-' + id, bi(themeBy[id].title)) + '</li>').join('') + '</ul>' : '');
+
 function articleCard(from, a) {
-  const kind = a.kind ? bi(D.ui.articleKinds[a.kind], 'span', 'ar-kind') : '';
-  return '<li class="article-card"><a class="article-link" href="' + esc(relPath(from, 'articles/' + a.slug + '.html')) + '">' +
-    '<span class="ar-meta">' + kind + (a.date ? '<time datetime="' + a.date + '">' + bi(dateT(a.date)) + '</time>' : '') + '</span>' +
-    '<span class="ar-title">' + bi(a.title) + '</span>' + bi(a.summary, 'span', 'ar-sum') + (a.venue ? '<span class="ar-venue">' + bi(D.ui.publishedIn) + ' ' + bi(a.venue) + '</span>' : '') + '</a></li>';
+  const href = relPath(from, 'articles/' + a.slug + '.html');
+  return '<li class="article-card">' +
+    '<a class="ar-thumb-link" href="' + esc(href) + '" tabindex="-1" aria-hidden="true">' + articleThumb(a) + '</a>' +
+    '<div class="ar-body"><p class="ar-meta">' + bi(kindT(a), 'span', 'ar-kind') + bi(T('In ' + langNameT(a.lang || 'ne').en, langNameT(a.lang || 'ne').ne + 'मा'), 'span', 'ar-langname') + '</p>' +
+    '<h2 class="ar-title"><a href="' + esc(href) + '">' + bi(a.title) + '</a></h2>' +
+    '<p class="ar-venue">' + venueLine(a) + '</p>' +
+    bi(a.summary, 'p', 'ar-sum') + (a.noteCredit === false ? '' : bi(D.ui.summaryCredit, 'p', 'ar-credit')) +
+    themeTags(from, a) +
+    '<p class="cta-row ar-actions">' + articleButtons(from, a, true) + '</p></div></li>';
 }
 function pageArticles() {
   const file = 'articles.html';
   let inner;
-  if (D.articles.length) inner = '<ul class="article-list">' + D.articles.map((a) => articleCard(file, a)).join('') + '</ul>';
+  if (ARTICLES.length) inner = '<ul class="article-list">' + ARTICLES.map((a) => articleCard(file, a)).join('') + '</ul>';
   else inner = '<div class="empty-state"><span class="es-mark always" aria-hidden="true" lang="ne">लेख</span><h2 class="es-title">' + bi(D.ui.articlesEmptyTitle) + '</h2>' + bi(D.ui.articlesEmptyText, 'p') +
     bi(D.ui.articlesEmptyKinds, 'p', 'es-kinds') +
     '<p class="cta-row">' + aFile(file, 'books.html', bi(D.ui.allBooks) + ARROW, 'btn') + aFile(file, 'work.html#research', bi(D.ui.researchHeading) + ARROW, 'btn btn-ghost') + '</p></div>';
   const body = pageHead('articles') + '<div class="wrap">' + inner + '</div>';
   return layout({ file, key: 'articles', title: D.pages.articles.title, desc: D.pages.articles.description, body, jsonld: [crumbLd([D.ui.breadcrumbHome, D.pages.articles.heading])] });
 }
+function scholarMeta(a) {
+  const m = (n, v) => (v ? '<meta name="' + n + '" content="' + esc(v) + '">\n' : '');
+  const dateStr = (a.date || String(a.year)).replace(/-/g, '/');
+  let s = m('citation_title', a.citeTitle || a.title.en);
+  s += m('citation_author', a.publishedAs || D.meta.authorName.en);
+  (a.coauthors || []).forEach((c) => { s += m('citation_author', c); });
+  s += m('citation_publication_date', dateStr) + m('citation_journal_title', a.venueEn) + m('citation_issn', a.issn) + m('citation_volume', a.volume) + m('citation_issue', a.issue);
+  if (a.pages) { const pp = a.pages.split('-'); s += m('citation_firstpage', pp[0]) + m('citation_lastpage', pp[1]); }
+  s += m('citation_doi', a.doi) + m('citation_language', a.lang || 'ne') + m('citation_abstract_html_url', a.url);
+  return s;
+}
+function articleLd(a, file) {
+  const o = { '@context': 'https://schema.org', '@type': 'ScholarlyArticle', headline: a.title.en, alternativeHeadline: a.title.ne, name: a.citeTitle || a.title.en, inLanguage: a.lang || 'ne', url: absUrl(file),
+    author: [{ '@type': 'Person', '@id': absUrl('index.html') + '#person', name: D.meta.authorName.en, alternateName: a.publishedAs }].concat((a.coauthors || []).map((c) => ({ '@type': 'Person', name: c }))),
+    description: a.summary.en, datePublished: a.date || String(a.year) };
+  if (a.pages) { const pp = a.pages.split('-'); o.pageStart = pp[0]; o.pageEnd = pp[1]; }
+  if (a.doi) { o.identifier = { '@type': 'PropertyValue', propertyID: 'DOI', value: a.doi }; o.sameAs = doiUrl(a); }
+  if (a.venueEn) {
+    let part = { '@type': 'Periodical', name: a.venueEn }; if (a.issn) part.issn = a.issn;
+    if (a.volume) part = { '@type': 'PublicationVolume', volumeNumber: a.volume, isPartOf: part };
+    if (a.issue) part = { '@type': 'PublicationIssue', issueNumber: a.issue, isPartOf: part };
+    o.isPartOf = part;
+  }
+  return o;
+}
 function pageArticle(a, idx) {
   const file = 'articles/' + a.slug + '.html';
-  const prev = D.articles[idx - 1], next = D.articles[idx + 1];
+  const prev = ARTICLES[idx - 1], next = ARTICLES[idx + 1];
   const rel = a.bookSlug ? bookBy[a.bookSlug] : null;
-  const acts = [];
-  if (a.pdf) acts.push(A(file, a.pdf, bi(D.ui.openPdf), 'btn', 'download'));
-  if (a.url) acts.push(A(file, a.url, bi(D.ui.readOnline) + EXT + extNote(), a.pdf ? 'btn btn-ghost' : 'btn'));
-  const pn = '<nav class="pn" aria-label="' + esc(D.nav[5].label.en) + '" data-label-en="' + esc(D.nav[5].label.en) + '" data-label-ne="' + esc(D.nav[5].label.ne) + '">' +
+  const acts = articleButtons(file, a, false);
+  const pn = '<nav class="pn" aria-label="' + esc(navLabel('articles').en) + '" data-label-en="' + esc(navLabel('articles').en) + '" data-label-ne="' + esc(navLabel('articles').ne) + '">' +
     (prev ? aFile(file, 'articles/' + prev.slug + '.html', '<span class="pn-k">&larr; ' + bi(D.ui.prevArticle) + '</span><span class="pn-t">' + bi(prev.title) + '</span>', 'pn-prev', 'rel="prev"') : aFile(file, 'articles.html', '<span class="pn-k">&larr;</span><span class="pn-t">' + bi(D.ui.allArticles) + '</span>', 'pn-prev')) +
     (next ? aFile(file, 'articles/' + next.slug + '.html', '<span class="pn-k">' + bi(D.ui.nextArticle) + ' &rarr;</span><span class="pn-t">' + bi(next.title) + '</span>', 'pn-next', 'rel="next"') : aFile(file, 'articles.html', '<span class="pn-k">&rarr;</span><span class="pn-t">' + bi(D.ui.allArticles) + '</span>', 'pn-next')) + '</nav>';
-  const body = '<div class="page-head entry-head"><div class="wrap narrow">' + crumbs(file, [{ file: 'articles.html', label: D.nav[5].label }, { file, label: a.title }]) +
-    '<p class="entry-meta">' + (a.kind ? bi(D.ui.articleKinds[a.kind], 'span', 'ar-kind') : '') + (a.date ? '<time datetime="' + a.date + '">' + bi(dateT(a.date)) + '</time>' : '') + '</p>' +
-    '<h1 class="page-title">' + bi(a.title) + '</h1>' + bi(a.summary, 'p', 'lede') + (a.venue ? '<p class="ar-venue">' + bi(D.ui.publishedIn) + ' ' + bi(a.venue) + '</p>' : '') +
-    (acts.length ? '<p class="cta-row">' + acts.join('') + '</p>' : '') + '</div></div>' +
-    '<article class="wrap narrow entry">' + (a.body ? '<div class="prose">' + paras(a.body) + '</div>' : '') +
+  const rows = [];
+  if (a.venue) rows.push([D.ui.journalLabel, bi(a.venue)]);
+  if (a.volume) rows.push([D.ui.volumeIssueLabel, bi(a.issue ? fill(D.ui.volIssueFmt, { v: a.volume, n: a.issue }) : T('Vol. ' + a.volume, 'खण्ड ' + dev(a.volume)))]);
+  if (a.pages) { const pp = a.pages.split('-'); rows.push([D.ui.pagesLabel, bi(fill(D.ui.pagesFmt, { a: pp[0], b: pp[1] }))]); }
+  rows.push([D.ui.yearLabel, bi(yearT(articleYear(a)))]);
+  rows.push([D.ui.articleLangLabel, bi(langNameT(a.lang || 'ne'))]);
+  if (a.publishedAs) rows.push([D.ui.publishedAsLabel, '<span>' + esc(a.publishedAs) + '</span>']);
+  if (a.doi) rows.push([D.ui.doiLabel, A(file, doiUrl(a), esc(a.doi) + extNote())]);
+  if (a.issn) rows.push([T('ISSN', 'आइएसएसएन'), '<span>' + esc(a.issn) + '</span>']);
+  const dl = '<dl class="meta-list">' + rows.map((r) => '<div><dt>' + bi(r[0]) + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
+  const body = '<div class="page-head entry-head"><div class="wrap narrow">' + crumbs(file, [{ file: 'articles.html', label: navLabel('articles') }, { file, label: a.title }]) +
+    '<p class="entry-meta">' + bi(kindT(a), 'span', 'ar-kind') + '<span>' + bi(yearT(articleYear(a))) + '</span></p>' +
+    '<h1 class="page-title">' + bi(a.title) + '</h1>' + bi(a.summary, 'p', 'lede') + (a.noteCredit === false ? '' : bi(D.ui.summaryCredit, 'p', 'ar-credit')) +
+    (acts ? '<p class="cta-row">' + acts + '</p>' : '') + '</div></div>' +
+    '<article class="wrap narrow entry">' + dl +
+    '<section class="cite-sec" aria-labelledby="cite-h"><h2 class="sec-title sec-small" id="cite-h">' + bi(D.ui.citeLabel) + '</h2><p class="citation">' + esc(citeText(a)) + '</p></section>' +
+    (a.body ? '<div class="prose">' + paras(a.body) + '</div>' : '') +
+    (a.url ? bi(D.ui.articleHostNote, 'p', 'host-note') : '') + themeTags(file, a) +
     (a.tags && a.tags.length ? '<ul class="pills pills-wrap">' + a.tags.map((t) => '<li>' + bi(t) + '</li>').join('') + '</ul>' : '') +
     (rel ? '<aside class="rel-book" aria-labelledby="rb-h"><h2 id="rb-h" class="f-label">' + bi(D.ui.relatedBooks) + '</h2>' + aFile(file, 'books/' + rel.slug + '.html', cover(rel, { from: file, decorative: true }) + '<span class="card-title">' + bi(rel.title) + '</span>', 'rb-link') + '</aside>' : '') +
     pn + '</article>';
-  const jsonld = [personLd(), Object.assign({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title.en, alternativeHeadline: a.title.ne, inLanguage: ['en', 'ne'], author: { '@type': 'Person', name: D.meta.authorName.en, '@id': absUrl('index.html') + '#person' }, description: a.summary.en }, a.date ? { datePublished: a.date } : {}), crumbLd([D.ui.breadcrumbHome, D.nav[5].label, a.title])];
-  return layout({ file, key: 'articles', bodyClass: 'entry', title: T(a.title.en + ' | Dr. Vijay Prasad Mishra', a.title.ne + ' | डा. विजय प्रसाद मिश्र'), desc: a.summary, body, ogType: 'article', jsonld });
+  const jsonld = [personLd(), articleLd(a, file), crumbLd([D.ui.breadcrumbHome, navLabel('articles'), a.title])];
+  return layout({ file, key: 'articles', bodyClass: 'entry', title: T(a.title.en + ' | Dr. Vijay Prasad Mishra', a.title.ne + ' | डा. विजय प्रसाद मिश्र'), desc: a.summary, body, ogType: 'article', jsonld, head: scholarMeta(a) });
+}
+
+/* ---- talks and interviews ---- */
+const watchUrl = (v) => 'https://www.youtube.com/' + (v.format === 'short' ? 'shorts/' : 'watch?v=') + v.youtubeId;
+const fmtDuration = (d) => T(d, dev(d));
+/* Poster: a credited still when v.thumb is set, otherwise a designed card. Nothing is requested from YouTube. */
+function posterArt(from, v) {
+  const play = '<span class="vp-icon" aria-hidden="true"></span>';
+  if (v.thumb) return '<img class="vp-img" src="' + esc(relPath(from, v.thumb)) + '" alt="" width="' + v.thumbW + '" height="' + v.thumbH + '" loading="lazy" decoding="async">' + play;
+  return '<span class="vp-art tone-3" aria-hidden="true"><span class="vp-art-in"><span class="vp-art-kind">' + bi(D.ui.videoKinds[v.kind || 'talk']) + '</span><span class="vp-art-title">' + bi(v.title) + '</span><span class="vp-art-src">' + bi(v.channel) + '</span></span></span>' + play;
+}
+function videoCard(from, v) {
+  const lbl = LANGS.map((l) => '<span lang="' + l + '">' + esc(D.ui.playVideo[l] + ': ' + v.title[l]) + '</span>').join('');
+  const meta = bi(D.ui.videoKinds[v.kind || 'talk'], 'span', 'ar-kind') + (v.format === 'short' ? bi(D.ui.formatShort, 'span') : '') +
+    '<span>' + bi(fmtDuration(v.duration)) + '</span><time datetime="' + v.date + '">' + bi(dateT(v.date)) + '</time>';
+  return '<li class="video-card video-' + v.format + '">' +
+    '<div class="vp vp-' + v.format + '" data-vp data-yt="' + esc(v.youtubeId) + '" data-title-en="' + esc(v.title.en) + '" data-title-ne="' + esc(v.title.ne) + '"><div class="vp-stage">' + posterArt(from, v) +
+    '<button type="button" class="vp-play" hidden><span class="sr-only">' + lbl + '</span></button></div></div>' +
+    '<div class="vc-body"><p class="ar-meta">' + meta + '</p><h3 class="vc-title">' + bi(v.title) + '</h3>' + bi(v.summary, 'p', 'vc-sum') +
+    '<p class="vc-credit">' + bi(v.credit) + '</p>' +
+    '<p class="cta-row">' + A(from, watchUrl(v), bi(D.ui.watchOnYoutube) + EXT + extNote(), 'btn btn-ghost btn-small') + '</p></div></li>';
+}
+function pageVideos() {
+  const file = 'videos.html';
+  const shorts = VIDEOS.filter((v) => v.format === 'short'), longs = VIDEOS.filter((v) => v.format !== 'short');
+  const sec = (id, title, list, cls) => (list.length ? '<section class="vid-sec" aria-labelledby="' + id + '"><h2 class="sec-title sec-small" id="' + id + '">' + bi(title) + '</h2><ul class="video-grid ' + cls + '">' + list.map((v) => videoCard(file, v)).join('') + '</ul></section>' : '');
+  const note = '<p class="videos-note">' + bi(D.ui.videosNote, 'span') + ' <a href="mailto:' + esc(D.meta.email) + '">' + esc(D.meta.email) + '</a>.</p>';
+  const body = pageHead('videos') + '<div class="wrap">' + sec('vid-long', D.ui.videosHeading, longs, 'video-grid-wide') + sec('vid-short', D.ui.shortsHeading, shorts, 'video-grid-short') + note + '</div>';
+  return layout({ file, key: 'videos', title: D.pages.videos.title, desc: D.pages.videos.description, body, jsonld: [crumbLd([D.ui.breadcrumbHome, D.pages.videos.heading])] });
+}
+
+/* ---- home strip: latest two articles and one talk, hidden when there is nothing to show ---- */
+function homeRecent(file) {
+  const arts = ARTICLES.slice(0, 2), vid = VIDEOS[0];
+  if (!arts.length && !vid) return '';
+  const items = arts.map((a) => '<li class="rc"><a class="rc-link" href="' + esc(relPath(file, 'articles/' + a.slug + '.html')) + '">' + articleThumb(a) +
+    '<span class="rc-text">' + bi(kindT(a), 'span', 'ar-kind') + '<span class="rc-title">' + bi(a.title) + '</span><span class="ar-venue">' + venueLine(a) + '</span></span></a></li>');
+  if (vid) items.push('<li class="rc rc-video"><a class="rc-link" href="' + esc(relPath(file, 'videos.html')) + '"><span class="rc-poster">' + posterArt(file, vid) + '</span>' +
+    '<span class="rc-text">' + bi(D.ui.videoKinds[vid.kind || 'talk'], 'span', 'ar-kind') + '<span class="rc-title">' + bi(vid.title) + '</span><span class="ar-venue">' + bi(vid.channel) + '</span></span></a></li>');
+  const links = (arts.length ? aFile(file, 'articles.html', bi(D.ui.allArticles) + ARROW, 'arrow-link') : '') + (vid ? aFile(file, 'videos.html', bi(D.ui.allTalks) + ARROW, 'arrow-link') : '');
+  return '<section class="teaser" aria-labelledby="rc-h"><div class="wrap"><div class="sec-row">' + sectionHead(D.ui.recentHeading, 'rc-h') + '<span class="sec-links">' + links + '</span></div>' +
+    '<ul class="recent-grid">' + items.join('') + '</ul></div></section>';
 }
 
 function gallery_teaser(from) {
@@ -569,13 +746,32 @@ function allPages() {
   ];
   if (GALLERY_ON) pages.push(['gallery.html', pageGallery]);
   D.books.forEach((b, i) => pages.push(['books/' + b.slug + '.html', () => pageBook(b, i)]));
-  D.articles.forEach((a, i) => pages.push(['articles/' + a.slug + '.html', () => pageArticle(a, i)]));
+  if (VIDEOS_ON) pages.push(['videos.html', pageVideos]);
+  ARTICLES.forEach((a, i) => pages.push(['articles/' + a.slug + '.html', () => pageArticle(a, i)]));
   return pages;
 }
 
 function sitemap(files) {
   const urls = files.filter((f) => f !== '404.html').map((f) => '  <url><loc>' + esc(absUrl(f)) + '</loc></url>');
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
+}
+/* Content-Security-Policy: the only inline script on every page is the language picker in <head>; its hash is computed here so it can never go stale. */
+const HEAD_SCRIPT_HASH = "'sha256-" + crypto.createHash('sha256').update(HEAD_SCRIPT, 'utf8').digest('base64') + "'";
+const CSP = ["default-src 'self'", "script-src 'self' " + HEAD_SCRIPT_HASH, "style-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'",
+  'frame-src https://www.youtube-nocookie.com', "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join('; ');
+function vercelJson() {
+  const cfg = {
+    headers: [
+      { source: '/assets/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/(.*)', headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: CSP }
+      ] }
+    ]
+  };
+  return JSON.stringify(cfg, null, 2) + '\n';
 }
 const robots = () => 'User-agent: *\nAllow: /\n\nSitemap: ' + D.meta.siteUrl.replace(/\/+$/, '') + '/sitemap.xml\n';
 
@@ -597,7 +793,8 @@ function build() {
   const files = out.map(([f]) => f);
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap(files));
   fs.writeFileSync(path.join(ROOT, 'robots.txt'), robots());
-  console.log('Built ' + out.length + ' pages (' + D.books.length + ' books, ' + D.articles.length + ' articles' + (GALLERY_ON ? ', gallery on' : ', gallery off') + '), sitemap.xml, robots.txt');
+  fs.writeFileSync(path.join(ROOT, 'vercel.json'), vercelJson());
+  console.log('Built ' + out.length + ' pages (' + D.books.length + ' books, ' + ARTICLES.length + ' articles, ' + VIDEOS.length + ' videos' + (HELD.articles.length + HELD.videos.length ? ', ' + (HELD.articles.length + HELD.videos.length) + ' on hold' : '') + (GALLERY_ON ? ', gallery on' : ', gallery off') + '), sitemap.xml, robots.txt');
   return files;
 }
 
@@ -643,6 +840,25 @@ function check(files) {
       }
     });
   });
+  /* CSP safety: one inline script (hash is in vercel.json), no inline styles, no inline handlers */
+  const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  const cspHeader = JSON.stringify(vj).includes(HEAD_SCRIPT_HASH);
+  if (!cspHeader) problems.push('vercel.json: CSP does not contain the hash of the inline script');
+  const siteHost = new URL(D.meta.siteUrl).hostname;
+  const heldTokens = HELD.articles.map((a) => a.slug).concat(HELD.articles.map((a) => a.doi).filter(Boolean), HELD.videos.map((v) => v.youtubeId), HELD.videos.map((v) => v.id));
+  files.forEach((f) => {
+    const h = htmlOf[f]; if (!h) return;
+    const inline = [...h.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)];
+    if (inline.length !== 1 || inline[0][1] !== HEAD_SCRIPT) problems.push(f + ': expected exactly one inline script (the language picker), found ' + inline.length);
+    if (/<style[\s>]/i.test(h) || /\sstyle="/i.test(h)) problems.push(f + ': inline style (blocked by the CSP)');
+    if (/\son[a-z]+="/i.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) problems.push(f + ': inline event handler (blocked by the CSP)');
+    [...h.matchAll(/<(?:a|link|img|script|iframe)\b[^>]*?\s(?:href|src)="(https?:\/\/[^"]+)"/g)].forEach((m) => {
+      const host = new URL(m[1]).hostname;
+      if (host !== siteHost && !hostOk(m[1])) problems.push(f + ': external host not on the allowlist: ' + host);
+    });
+    heldTokens.forEach((t) => { if (h.includes(t)) problems.push(f + ': contains a held item (' + t + ')'); });
+    if (/\bAI\b/.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) problems.push(f + ': the word "AI" appears');
+  });
   const expected = new Set(files);
   ['', 'books', 'articles'].forEach((d) => {
     const dir = path.join(ROOT, d);
@@ -660,6 +876,7 @@ if (!files) {
 }
 if (process.argv.includes('--check')) {
   const problems = check(files);
+  if (warnings.length) console.log('\nWarnings (' + warnings.length + '):\n - ' + warnings.join('\n - '));
   if (problems.length) { console.error('\nCHECK FAILED (' + problems.length + '):\n - ' + problems.join('\n - ')); process.exit(1); }
   console.log('\nCHECK OK: ' + files.length + ' pages, links resolve, ids unique, one h1 each, no fictional strings.');
 }

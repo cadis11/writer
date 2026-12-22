@@ -72,9 +72,15 @@ module.exports = {
     },
     articles: {
       title: T("Articles and papers | Dr. Vijay Prasad Mishra", "लेख तथा शोधपत्र | डा. विजय प्रसाद मिश्र"),
-      description: T("Articles, research papers and essays by Dr. Vijay Prasad Mishra, with links and downloads, will be collected here.", "डा. विजय प्रसाद मिश्रका लेख, शोधपत्र र निबन्ध, पढ्ने र डाउनलोड गर्ने लिङ्कसहित, यहाँ सङ्कलन गरिनेछन्।"),
+      description: T("Journal articles and research papers by Dr. Vijay Prasad Mishra, each with a short note and a link to read it where it was published.", "डा. विजय प्रसाद मिश्रका जर्नल लेख र शोधपत्र, प्रत्येकसँग छोटो टिप्पणी र प्रकाशित स्थानमा पढ्ने लिङ्क।"),
       heading: T("Articles", "लेख"),
-      intro: T("Research papers, journal articles and essays will be added here, each with a short summary and, where possible, a link or a PDF.", "शोधपत्र, जर्नलमा छापिएका लेख र निबन्ध यहाँ थपिनेछन्। प्रत्येकसँग छोटो सार र सम्भव भएसम्म लिङ्क वा पिडिएफ हुनेछ।")
+      intro: T("Journal articles and research papers, each with a short note and a link to the journal where it was published.", "जर्नलमा छापिएका लेख र शोधपत्र, प्रत्येकसँग छोटो टिप्पणी र प्रकाशित जर्नलको लिङ्क।")
+    },
+    videos: {
+      title: T("Talks and interviews | Dr. Vijay Prasad Mishra", "भेटवार्ता र वार्ता | डा. विजय प्रसाद मिश्र"),
+      description: T("Interviews, talks and news clips featuring Dr. Vijay Prasad Mishra, with links to the original videos.", "डा. विजय प्रसाद मिश्र सहभागी अन्तर्वार्ता, वार्ता र समाचार क्लिप, मूल भिडियोको लिङ्कसहित।"),
+      heading: T("Talks and interviews", "भेटवार्ता र वार्ता"),
+      intro: T("Interviews, talks and news clips featuring Dr. Mishra. Press play to watch here, or open the video on YouTube.", "डा. मिश्र सहभागी अन्तर्वार्ता, वार्ता र समाचार क्लिप। यहीँ हेर्न प्ले थिच्नुहोस्, वा युट्युबमा खोल्नुहोस्।")
     },
     gallery: {
       title: T("Photographs | Dr. Vijay Prasad Mishra", "तस्बिर | डा. विजय प्रसाद मिश्र"),
@@ -188,6 +194,34 @@ module.exports = {
     readOnline: T("Read online", "अनलाइन पढ्नुहोस्"),
     prevArticle: T("Previous article", "अघिल्लो लेख"),
     nextArticle: T("Next article", "अर्को लेख"),
+    readOnNepjol: T("Read on NepJOL", "नेपजोलमा पढ्नुहोस्"),
+    doiLabel: T("DOI", "डिओआई"),
+    journalLabel: T("Journal", "जर्नल"),
+    volumeIssueLabel: T("Volume and issue", "खण्ड र अङ्क"),
+    volIssueFmt: T("Vol. {v}, No. {n}", "खण्ड {v}, अङ्क {n}"),
+    pagesFmt: T("pp. {a}\u2013{b}", "पृ. {a}\u2013{b}"),
+    publishedAsLabel: T("Published as", "प्रकाशित नाम"),
+    articleLangLabel: T("Language of the article", "लेखको भाषा"),
+    citeLabel: T("How to cite", "उद्धरण"),
+    articleHostNote: T("The article is published by the journal on NepJOL (Nepal Journals Online). This site links to it and does not host the file.", "लेख जर्नलले नेपजोल (नेपाल जर्नल्स अनलाइन) मा प्रकाशित गरेको हो। यो वेबसाइटले त्यसको लिङ्क मात्र दिन्छ, फाइल राख्दैन।"),
+    summaryCredit: T("Summary: site team", "सार: वेबसाइट टोली"),
+    themesLabel: T("Themes", "विषय"),
+    /* talks and interviews */
+    shortsHeading: T("Short clips", "छोटा क्लिप"),
+    videosHeading: T("Videos", "भिडियो"),
+    playVideo: T("Play video", "भिडियो चलाउनुहोस्"),
+    watchOnYoutube: T("Watch on YouTube", "युट्युबमा हेर्नुहोस्"),
+    sourceLabel: T("Source", "स्रोत"),
+    videoKinds: {
+      news: T("News clip", "समाचार क्लिप"),
+      interview: T("Interview", "अन्तर्वार्ता"),
+      talk: T("Talk", "वार्ता")
+    },
+    formatShort: T("Short", "छोटो भिडियो"),
+    durationLabel: T("Length", "अवधि"),
+    videosNote: T("These videos belong to the channels that published them. Nothing is loaded from YouTube until you press play. To ask for a change or a removal, write to", "यी भिडियो प्रकाशक च्यानलका हुन्। प्ले थिच्नुभन्दा अघि युट्युबबाट केही पनि लोड हुँदैन। कुनै परिवर्तन वा हटाउन अनुरोध गर्न यहाँ लेख्नुहोस्:"),
+    recentHeading: T("Recent writing and talks", "हालका लेख र वार्ता"),
+    allTalks: T("All talks and interviews", "सबै भेटवार्ता र वार्ता"),
     /* gallery */
     openImage: T("Open image", "तस्बिर खोल्नुहोस्"),
     closeImage: T("Close", "बन्द गर्नुहोस्"),
@@ -520,17 +554,102 @@ module.exports = {
     }
   },
 
-  /* ------------------------------------------------------------------ articles (empty for now) */
-  // ADD AN ARTICLE: copy the block below into the list. Required: slug, title, summary. Optional: kind (article | paper |
-  // essay | column), date ("2026-03-14"), venue T(..), body [T,..], tags [T,..], pdf, url, themeIds, bookSlug.
-  // {
-  //   slug: "example-slug", kind: "paper", date: "2026-03-14",
-  //   title: T("English title", "नेपाली शीर्षक"),
-  //   summary: T("One or two sentences.", "एक-दुई वाक्य।"),
-  //   venue: T("Journal name", "जर्नलको नाम"),
-  //   pdf: "assets/files/example.pdf",
-  // },
-  articles: [],
+  /* ------------------------------------------------------------------ articles */
+  // ADD AN ARTICLE: copy a block below (recipe in data/CONTENT-NOTES.md). Newest first.
+  // status: "published" (default) or "hold" (kept here, not built, listed by `node build.js --check`).
+  // Required to publish: slug, title, summary, venue, year, url (NepJOL/DOI page). Check-rules: doi must look like 10.xxxx/..., url host must be
+  // nepjol.info, doi.org or youtube.com; set verified: true when the name spelling differs or there is a co-author.
+  // Optional: kind (article | paper | essay | column), genre (journalism | history | politics | development: colours the card),
+  // volume, issue, pages "156-166", issn, doi, date "2022-07-04", publishedAs, citeTitle, lang ("ne" | "en"), themeIds, bookSlug, tags, body, pdf (+ rightsNote).
+  articles: [
+    {
+      slug: "pashupatinath-modern-history", status: "published", verified: true,
+      kind: "article", genre: "history", lang: "ne",
+      title: T("The Modern-Period History of Pashupatinath", "पशुपतिनाथको आधुनिककालीन इतिहास"),
+      citeTitle: "पशुपतिनाथको आधुनिककालीन इतिहास",
+      summary: T(
+        "Asks how the rulers of modern Nepal treated Pashupatinath as the country's chief deity, and how the Shah rulers saw the temple as their protector. It also covers gifts made to the temple, and how its festivals and riverside ghats are run today by the Pashupati Area Development Trust.",
+        "आधुनिक कालका शासकले पशुपतिनाथलाई देशको मुख्य देवता मान्ने गरेको र शाह शासकले मन्दिरलाई आफ्नो रक्षक ठान्ने गरेको सन्दर्भ यस लेखले खोजेको छ। मन्दिरमा भएका दान तथा अहिले पशुपति क्षेत्र विकास कोषले चाडपर्व र घाटको व्यवस्थापन कसरी गर्छ भन्ने विषय पनि यसमा छन्।"),
+      venue: T("HISAN: Journal of History Association of Nepal", "हिसान: जर्नल अफ हिस्ट्री एसोसिएसन अफ नेपाल"),
+      venueEn: "HISAN: Journal of History Association of Nepal", issn: "2091-2900",
+      volume: "11", issue: "1", pages: "156-166", year: 2025,
+      doi: "10.3126/hisan.v11i1.92798",
+      url: "https://www.nepjol.info/index.php/hisan/article/view/92798",
+      publishedAs: "Vijaya Prasad Mishra",
+      themeIds: []
+    },
+    {
+      slug: "terai-madhesh-term", status: "published", verified: true,
+      kind: "paper", genre: "history", lang: "ne",
+      title: T("Historical Analysis of the Term Terai Madhesh", "तराई मधेस शब्दको ऐतिहासिक विश्लेषण"),
+      citeTitle: "Historical Analysis of the Term Terai Madhesh",
+      summary: T(
+        "Compares the two names for the plains south of the Churia range, Madhesh and Terai, through the way Nepali dictionaries define them and the way older documents use them. It argues that Madhesh became familiar through the Madhesh movement, while Terai has the longer written record, citing the Sugauli Treaty of 1815 and a document of 1816.",
+        "चुरे श्रृङ्खलाको दक्षिणका समथर भूभागका दुई नाम, मधेस र तराईलाई नेपाली शब्दकोशले गरेको परिभाषा र पुराना कागजातमा भएको प्रयोगका आधारमा यस लेखले तुलना गर्छ। मधेस नाम मधेस आन्दोलनपछि चलनचल्तीमा आएको र तराईको लिखित प्रमाण बढी पुरानो रहेको तर्क गर्दै यसले सन् १८१५ को सुगौली सन्धि र सन् १८१६ को एउटा कागजको उदाहरण दिन्छ।"),
+      venue: T("Historical Journal", "हिस्टोरिकल जर्नल"),
+      venueEn: "Historical Journal", issn: "2467-9216",
+      volume: "13", issue: "1", pages: "57-64", year: 2022, date: "2022-07-04",
+      doi: "10.3126/hj.v13i1.46225",
+      url: "https://www.nepjol.info/index.php/hj/article/view/46225",
+      publishedAs: "Vijaya Prasad Mishra",
+      themeIds: ["madhesh-history"]
+    },
+    /* ON HOLD: author printed as "Bijaya Prasad Mishra" with a co-author. Publish only after Dr. Mishra confirms it is his paper (see TO-VERIFY.md). */
+    {
+      slug: "labchi-buddhist-culture-milarepa", status: "hold", verified: false,
+      kind: "paper", genre: "history", lang: "ne",
+      title: T("Buddhist Culture of the Labchi Area and Milarepa", "लाब्छी क्षेत्रको बौद्ध संस्कृति र मिलारेपा"),
+      citeTitle: "लाब्छी क्षेत्रको बौद्ध संस्कृति र मिलारेपा",
+      summary: T("Held: summary to be written once authorship is confirmed.", "रोकिएको: लेखकत्व पुष्टि भएपछि सार लेखिनेछ।"),
+      venue: T("Journal of Buddhist Studies (T.U.)", "जर्नल अफ बुद्धिस्ट स्टडिज (त्रि.वि.)"),
+      venueEn: "Journal of Buddhist Studies (T.U.)", issn: "3021-9973",
+      volume: "2", issue: "2", pages: "154-165", year: 2025, date: "2025-09-15",
+      doi: "10.3126/jbuddhists.v2i2.84101",
+      url: "https://www.nepjol.info/index.php/jbuddhists/article/view/84101",
+      publishedAs: "Bijaya Prasad Mishra", coauthors: ["Kalpana Parajuli"],
+      themeIds: []
+    }
+  ],
+
+  /* ------------------------------------------------------------------ talks and interviews (videos) */
+  // ADD A VIDEO: copy a block below (recipe in data/CONTENT-NOTES.md). Newest first. The "Talks and interviews" page and its menu link
+  // appear by themselves once at least one video is published.
+  // Required: id (slug), youtubeId (11 characters), format ("video" | "short"), title, channel, date "YYYY-MM-DD", duration "m:ss" or "h:mm:ss",
+  // summary (one line), kind (news | interview | talk), credit, verified: true (you have watched it and it is him), status.
+  // Optional: thumb "assets/img/video/<youtubeId>.jpg" + thumbW + thumbH (a credited still, 9:16 for shorts, 16:9 otherwise; without it a designed poster card is shown), themeIds.
+  videos: [
+    {
+      id: "everest-nepal-army-salute", status: "published", verified: true,
+      youtubeId: "qxezRGb6GwU", format: "short", kind: "news",
+      title: T("Salute to the Nepali Army: Dr. Vijay Mishra", "नेपाली सेनालाई स्यालुट छ - डा. विजय मिश्र"),
+      channel: T("Everest Nepal", "एभरेस्ट नेपाल"),
+      date: "2026-08-29", duration: "0:31",
+      summary: T("A 31-second news clip from Everest Nepal featuring Dr. Mishra.", "एभरेस्ट नेपालको ३१ सेकेन्डको समाचार क्लिप, जसमा डा. मिश्र सहभागी छन्।"),
+      credit: T("Source: Everest Nepal (YouTube)", "स्रोत: एभरेस्ट नेपाल (युट्युब)"),
+      themeIds: []
+    },
+    /* ON HOLD: not yet confirmed to be Dr. Mishra / not yet reviewed (see TO-VERIFY.md). Read from the YouTube page on 2026-12-22. */
+    {
+      id: "swatantra-aawaj-interview", status: "hold", verified: false,
+      youtubeId: "6NEFf7FfXus", format: "video", kind: "interview",
+      title: T("Dr. Vijay Mishra on confidential information, Rabi and Balen (Swatantra Aawaj)", "गोप्य सूचना खोल्दै डा. विजय मिश्र धेरैको निन्द्रा हराम हुँदै रवि बालेन बारे यस्तो बोले"),
+      channel: T("Swatantra Aawaj", "स्वतन्त्र आवाज"),
+      date: "2026-12-13", duration: "25:06",
+      summary: T("Held.", "रोकिएको।"),
+      credit: T("Source: Swatantra Aawaj (YouTube)", "स्रोत: स्वतन्त्र आवाज (युट्युब)"),
+      themeIds: []
+    },
+    {
+      id: "prime-sambadh-harkabad", status: "hold", verified: false,
+      youtubeId: "hyIAYtuPO5A", format: "video", kind: "interview",
+      title: T("What is Harkabad? Dr. Vijay Mishra (Prime Sambadh, Prime TV HD)", "के हो हर्कवाद? जसले हर्क र बालेनलाई एकै ठाउँ ल्याउँदैछः डा. विजय मिश्र"),
+      channel: T("Prime TV HD", "प्राइम टिभी एचडी"),
+      date: "2026-04-26", duration: "31:17",
+      summary: T("Held.", "रोकिएको।"),
+      credit: T("Source: Prime TV HD (YouTube)", "स्रोत: प्राइम टिभी एचडी (युट्युब)"),
+      themeIds: []
+    }
+  ],
 
   /* ------------------------------------------------------------------ gallery (off for now) */
   // ADD PHOTOS: put files in assets/img/gallery/, add items here, and set features.gallery = true.

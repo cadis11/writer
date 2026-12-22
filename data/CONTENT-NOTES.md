@@ -4,7 +4,9 @@ All content lives in `data/content.js`. Every visible string is `T("English", "à
 
 ## Recipes (short)
 1. **New book**: copy a block in `books:`; unique `slug` (lowercase, digits, hyphens); `genre` is one of `journalism`, `history`, `politics`, `development`. Add the slug to the matching `themes[].bookSlugs` so it shows under that theme. Missing fields are simply not shown. Optional: `cover` (image path, 2:3 portrait; a typographic cover is generated otherwise), `year`, `publisher`, `pages`, `language`, `isbn`, `subtitle`, `blurb` (list of paragraphs), `excerpt`, `pdf`, `links: [{label: T(..), href: "https://..."}]`, `translations`, `inPreparation`.
-2. **New article**: see the commented example above `articles:`. Kinds: `article`, `paper`, `essay`, `column`.
+2. **New article**: copy a published block in `articles:` (recipe in README.md). Kinds: `article`, `paper`, `essay`, `column`. Summaries are the site team's own words (never the journal's abstract); Nepali notes are approved by the owner first. `verified: true` is required when the name spelling differs from "Vijay/Vijaya Prasad Mishra" or there is a co-author.
+2b. **New video**: copy a block in `videos:` (recipe in README.md). Credit the source channel; never write a date or content claim that has not been seen on the page.
+2c. **Un-hold**: held items (`status: "hold"`) are not built. Set `verified: true` and `status: "published"` once confirmed.
 3. **Photos**: put files in `assets/img/gallery/`, add items (`src`, `width`, `height`, `alt`, optional `caption`, `credit`), set `features.gallery = true`.
 4. **Portrait**: `about.portrait.src`.
 5. **Awards / research / training / timeline**: add objects to the matching list. `when` accepts `{bs: 2070}`, `{bs: [2050, 2054]}`, `{ad: 2013}`, `{ad: [2003, 2007]}`, `{text: T(..)}` or `null`. Numbers are converted to Devanagari automatically.

@@ -172,6 +172,26 @@
     }, { passive: true });
   }
 
+  /* ---------- talks: click-to-play. Nothing is requested from YouTube until the play button is pressed ---------- */
+  $$('[data-vp]').forEach(function (box) {
+    var btn = $('.vp-play', box), id = box.getAttribute('data-yt');
+    if (!btn || !/^[\w-]{11}$/.test(id || '')) { return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var stage = $('.vp-stage', box), l = getLang();
+      var f = doc.createElement('iframe');
+      f.className = 'vp-frame';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&hl=' + l;
+      f.title = box.getAttribute('data-title-' + l) || '';
+      f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      while (stage.firstChild) { stage.removeChild(stage.firstChild); }
+      stage.appendChild(f);
+      f.focus();
+      onLang.push(function (nl) { f.title = box.getAttribute('data-title-' + nl) || ''; });
+    });
+  });
+
   /* ---------- print: open every collapsed group ---------- */
   var wasClosed = [];
   window.addEventListener('beforeprint', function () {
@@ -181,7 +201,7 @@
 
   /* ---------- reveal (transform only: content is always visible) ---------- */
   if (!reduce && 'IntersectionObserver' in window) {
-    var targets = $$('.book-item, .theme, .award-card, .group, .topic, .article-card, .teaser .wrap > *, .work-sec .wrap > h2, .timeline li');
+    var targets = $$('.book-item, .theme, .award-card, .group, .topic, .article-card, .video-card, .teaser .wrap > *, .work-sec .wrap > h2, .timeline li');
     targets.forEach(function (t) { t.classList.add('reveal'); });
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });

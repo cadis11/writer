@@ -19,6 +19,13 @@
 - `404.html` uses root-absolute URLs because it can be served from any path.
 - Newsletter and contact form were removed: there is no endpoint. Contact is mailto links.
 
+## Articles, talks and interviews (added 2026-12-22)
+- Data: `articles` (with `status`, `verified`, journal fields) and `videos` in `data/content.js`; `build.js` validates DOI, URL host allowlist (nepjol.info, doi.org, youtube.com, youtu.be), YouTube id, unique ids, thumbnail files, `verified` rules. Held items are skipped and listed by `--check`; `--check` fails if a held slug, DOI or YouTube id appears in any page.
+- Article thumbnails are generated typographic cards (`.ar-thumb`). Article pages carry Google Scholar `citation_*` tags, `ScholarlyArticle` JSON-LD, "Published as" and a citation line. Journal files are not hosted.
+- `videos.html` and its menu item exist only while at least one video is published. Click-to-play (`js/main.js`): the card is a poster plus a button; on click it inserts a `youtube-nocookie.com` iframe. No request goes to YouTube before that; without JavaScript the "Watch on YouTube" link works. Posters are designed cards unless a credited `thumb` still is added.
+- Menu labels are looked up by key (`navLabel`), not by position.
+- Content-Security-Policy is generated in `build.js` and written to `vercel.json` (script-src 'self' plus the hash of the head language script; style-src 'self'; frame-src youtube-nocookie only). Rules that follow: no inline `style` attributes or `<style>`, no inline event handlers, one inline script. `--check` enforces them.
+
 ## Known limits
 - Titles/descriptions are swapped to Nepali by JS; crawlers see English metadata.
 - Tested in Chromium only.
