@@ -148,6 +148,7 @@ function validate() {
 const HOST_OK = ['nepjol.info', 'doi.org', 'youtube.com', 'youtu.be'];
 const hostOk = (u) => { try { const h = new URL(u).hostname.toLowerCase(); return HOST_OK.some((x) => h === x || h.endsWith('.' + x)); } catch (e) { return false; } };
 const NAME_OK = /^Vij(ay|aya) Prasad Mishra$/;
+const CITE_NAME = 'Vijaya Prasad Mishra'; /* the site's spelling; a journal's misprint is shown only in the "Published as" row */
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 const warnings = [];
 function validateMedia(link) {
@@ -162,6 +163,7 @@ function validateMedia(link) {
     if (a.date && !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) fail(w + ': date must be YYYY-MM-DD');
     if (a.doi && !/^10\.\d{4,9}\/\S+$/.test(a.doi)) fail(w + ': doi must look like 10.1234/abc, without https://doi.org/');
     if (a.url && !hostOk(a.url)) fail(w + ': url host not allowed (use nepjol.info, doi.org or youtube.com): ' + a.url);
+    if (a.publishedAs && !NAME_OK.test(a.publishedAs) && !isT(a.publishedAsNote)) fail(w + ': publishedAsNote T(..) is required when the printed name differs from the site spelling');
     if (a.pdf && !a.rightsNote) fail(w + ': a pdf needs a rightsNote (permission to host it)');
     if (a.pdf) link(a.pdf, w + ' pdf');
     if (a.thumb && !exists(a.thumb)) fail(w + ': thumbnail file missing ' + a.thumb);
@@ -287,7 +289,7 @@ function metaTags(from, o) {
   s += '<meta property="og:locale" content="en_GB">\n<meta property="og:locale:alternate" content="ne_NP">\n';
   s += '<meta property="og:image" content="' + esc(img) + '">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n';
   s += '<meta property="og:image:alt" content="' + esc(D.meta.authorName.en + ', ' + D.meta.role.en) + '">\n';
-  s += '<meta name="twitter:card" content="summary_large_image">\n';
+  s += '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="' + esc(img) + '">\n';
   if (!o.noindex) s += '<link rel="canonical" href="' + esc(absUrl(from)) + '">\n<meta property="og:url" content="' + esc(absUrl(from)) + '">\n';
   return s;
 }
@@ -557,7 +559,7 @@ function articleThumb(a) {
     '<span class="at-foot"><span class="at-venue">' + (a.venue ? bi(a.venue) : '') + '</span><span class="at-year">' + bi(yearT(articleYear(a))) + '</span></span></span></span>';
 }
 function citeText(a) {
-  const parts = (a.publishedAs || D.meta.authorName.en).split(/\s+/), last = parts.pop();
+  const parts = CITE_NAME.split(/\s+/), last = parts.pop();
   let names = last + ', ' + parts.map((x) => x[0] + '.').join(' ');
   (a.coauthors || []).forEach((c) => { const q = c.split(/\s+/), l = q.pop(); names += ', ' + l + ', ' + q.map((x) => x[0] + '.').join(' '); });
   return names + ' (' + articleYear(a) + '). ' + (a.citeTitle || a.title.en) + '. ' + (a.venueEn || '') + (a.volume ? ', ' + a.volume + (a.issue ? '(' + a.issue + ')' : '') : '') +
@@ -599,7 +601,7 @@ function scholarMeta(a) {
   const m = (n, v) => (v ? '<meta name="' + n + '" content="' + esc(v) + '">\n' : '');
   const dateStr = (a.date || String(a.year)).replace(/-/g, '/');
   let s = m('citation_title', a.citeTitle || a.title.en);
-  s += m('citation_author', a.publishedAs || D.meta.authorName.en);
+  s += m('citation_author', CITE_NAME);
   (a.coauthors || []).forEach((c) => { s += m('citation_author', c); });
   s += m('citation_publication_date', dateStr) + m('citation_journal_title', a.venueEn) + m('citation_issn', a.issn) + m('citation_volume', a.volume) + m('citation_issue', a.issue);
   if (a.pages) { const pp = a.pages.split('-'); s += m('citation_firstpage', pp[0]) + m('citation_lastpage', pp[1]); }
@@ -608,7 +610,7 @@ function scholarMeta(a) {
 }
 function articleLd(a, file) {
   const o = { '@context': 'https://schema.org', '@type': 'ScholarlyArticle', headline: a.title.en, alternativeHeadline: a.title.ne, name: a.citeTitle || a.title.en, inLanguage: a.lang || 'ne', url: absUrl(file),
-    author: [{ '@type': 'Person', '@id': absUrl('index.html') + '#person', name: D.meta.authorName.en, alternateName: a.publishedAs }].concat((a.coauthors || []).map((c) => ({ '@type': 'Person', name: c }))),
+    author: [{ '@type': 'Person', '@id': absUrl('index.html') + '#person', name: D.meta.authorName.en, alternateName: a.publishedAs && NAME_OK.test(a.publishedAs) ? a.publishedAs : undefined }].concat((a.coauthors || []).map((c) => ({ '@type': 'Person', name: c }))),
     description: a.summary.en, datePublished: a.date || String(a.year) };
   if (a.pages) { const pp = a.pages.split('-'); o.pageStart = pp[0]; o.pageEnd = pp[1]; }
   if (a.doi) { o.identifier = { '@type': 'PropertyValue', propertyID: 'DOI', value: a.doi }; o.sameAs = doiUrl(a); }
@@ -634,7 +636,7 @@ function pageArticle(a, idx) {
   if (a.pages) { const pp = a.pages.split('-'); rows.push([D.ui.pagesLabel, bi(fill(D.ui.pagesFmt, { a: pp[0], b: pp[1] }))]); }
   rows.push([D.ui.yearLabel, bi(yearT(articleYear(a)))]);
   rows.push([D.ui.articleLangLabel, bi(langNameT(a.lang || 'ne'))]);
-  if (a.publishedAs) rows.push([D.ui.publishedAsLabel, '<span>' + esc(a.publishedAs) + '</span>']);
+  if (a.publishedAs) rows.push([D.ui.publishedAsLabel, '<!--ap--><span>' + esc(a.publishedAs) + '</span>' + (a.publishedAsNote ? ' (' + bi(a.publishedAsNote) + ')' : '') + '<!--/ap-->']);
   if (a.doi) rows.push([D.ui.doiLabel, A(file, doiUrl(a), esc(a.doi) + extNote())]);
   if (a.issn) rows.push([T('ISSN', 'आइएसएसएन'), '<span>' + esc(a.issn) + '</span>']);
   const dl = '<dl class="meta-list">' + rows.map((r) => '<div><dt>' + bi(r[0]) + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
@@ -724,7 +726,7 @@ function pageContact() {
   const addr = '<div class="addr"><p class="addr-k">' + bi(D.ui.emailLabel) + '</p><p class="addr-v"><a class="mail" id="mail-addr" href="mailto:' + esc(email) + '">' + esc(email) + '</a></p>' +
     '<button type="button" class="btn btn-small btn-ghost" data-copy="' + esc(email) + '" hidden>' + bi(D.ui.copyEmail) + '</button>' +
     '<p class="copied" role="status" aria-live="polite" data-copied data-en="' + esc(D.ui.copied.en) + '" data-ne="' + esc(D.ui.copied.ne) + '"></p></div>';
-  const body = pageHead('contact') + '<div class="wrap contact-grid"><ul class="topics">' + cards + '</ul><aside class="contact-aside">' + addr + '</aside></div>';
+  const body = pageHead('contact') + '<div class="wrap contact-grid"><ul class="topics">' + cards + '</ul><aside class="contact-aside">' + portrait(file, 'portrait-sm contact-portrait') + addr + '</aside></div>';
   return layout({ file, key: 'contact', title: D.pages.contact.title, desc: D.pages.contact.description, body, jsonld: [personLd(), crumbLd([D.ui.breadcrumbHome, D.pages.contact.heading])] });
 }
 
@@ -857,6 +859,7 @@ function check(files) {
       if (host !== siteHost && !hostOk(m[1])) problems.push(f + ': external host not on the allowlist: ' + host);
     });
     heldTokens.forEach((t) => { if (h.includes(t)) problems.push(f + ': contains a held item (' + t + ')'); });
+    if (/Bijaya/i.test(h.replace(/<!--ap-->[\s\S]*?<!--\/ap-->/g, ''))) problems.push(f + ': "Bijaya" appears outside the Published-as row');
     if (/\bAI\b/.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) problems.push(f + ': the word "AI" appears');
   });
   const expected = new Set(files);

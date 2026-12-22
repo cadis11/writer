@@ -457,6 +457,7 @@ html[data-lang="ne"] .sub-title { font-size: .95rem; }
 .topic { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; padding: 1.5rem 1.5rem 1.6rem; background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: var(--radius); }
 .topic-title { font-size: var(--s-1); margin: 0 0 .2rem; }
 .topic p { color: var(--ink-soft); }
+.contact-portrait { margin: 0 0 1.4rem; max-width: 200px; }
 .addr { padding: 1.5rem; background: var(--paper-2); border-radius: var(--radius); }
 .addr-k { font-family: var(--sans); font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 .3rem; }
 .addr-k:lang(en) { letter-spacing: .12em; text-transform: uppercase; }
@@ -518,12 +519,15 @@ html[data-lang="ne"] .at-xl { font-size: 9cqw; } html[data-lang="ne"] .at-lg { f
 .vp-art-kind { font-family: var(--sans); font-size: 5cqw; font-weight: 600; color: rgba(247, 240, 224, .85); }
 .vp-art-kind:lang(en) { letter-spacing: .16em; text-transform: uppercase; }
 .vp-art-title { display: block; margin: auto 0; padding-bottom: 22cqw; font-family: var(--serif); font-weight: 600; font-size: 8.4cqw; line-height: 1.3; text-wrap: balance; }
-.vp-video .vp-art-title { font-size: 4.6cqw; padding-bottom: 8cqw; }
+.vp-video .vp-art-title { font-size: 5.6cqw; padding: 0 12cqw; }
 html[data-lang="ne"] .vp-art-title { line-height: 1.45; font-weight: 700; }
 .vp-art-src { font-family: var(--serif); font-size: 5.2cqw; color: rgba(247, 240, 224, .92); }
-.vp-video .vp-art-src { font-size: 3.2cqw; }
+.vp-video .vp-art-src { font-size: 3.6cqw; }
 .vp-icon { position: absolute; left: 50%; bottom: 28cqw; width: 18cqw; height: 18cqw; min-width: 56px; min-height: 56px; transform: translateX(-50%); border-radius: 50%; background: rgba(20, 17, 13, .78); border: 2px solid rgba(255, 255, 255, .9); pointer-events: none; }
 .vp-video .vp-icon { bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 9cqw; height: 9cqw; }
+.vp-video .vp-art ~ .vp-icon { left: auto; right: 6cqw; top: auto; bottom: 6cqw; transform: none; width: 9cqw; height: 9cqw; }
+.vp-video .vp-art-kind { font-size: 3.4cqw; }
+.vp-video .vp-art-in { padding-bottom: 6cqw; }
 .vp-img ~ .vp-icon { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
 .vp-icon::after { content: ""; position: absolute; left: 53%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent #fff; }
 .vp-play { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }

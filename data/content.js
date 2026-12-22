@@ -25,7 +25,7 @@ module.exports = {
     email: "vijaymishra40@gmail.com",
     copyrightYear: 2026,
     monogram: "मि",
-    ogImage: "assets/og.png"
+    ogImage: "assets/og.jpg"
   },
 
   // Switch optional sections on. The gallery is built only when this is true AND gallery.items has photos.
@@ -579,6 +579,23 @@ module.exports = {
       themeIds: []
     },
     {
+      slug: "labchi-buddhist-culture-milarepa", status: "published", verified: true,
+      kind: "paper", genre: "history", lang: "ne",
+      title: T("Buddhist Culture of the Labchi Area and Milarepa", "लाब्छी क्षेत्रको बौद्ध संस्कृति र मिलारेपा"),
+      citeTitle: "लाब्छी क्षेत्रको बौद्ध संस्कृति र मिलारेपा",
+      summary: T(
+        "Studies how Buddhist religion and culture in the Labchi area of northern Dolakha took shape after Milarepa came there, using interviews, published works and news reports. It describes his long meditation in the area, the caves known as places of practice, local reverence for him, and the growth of pilgrimage and tourism.",
+        "दोलखा उत्तरतर्फको लाब्छी क्षेत्रमा मिलारेपा आएपछि त्यहाँको बौद्ध धर्म र संस्कृति कसरी बन्दै गयो भन्ने कुरा यस लेखले अन्तर्वार्ता, प्रकाशित सामग्री र समाचारका आधारमा अध्ययन गरेको छ। उनले त्यहाँ लामो समय ध्यान गरेको, गुफाहरू साधनास्थलका रूपमा चिनिएको, स्थानीयले उनीप्रति आस्था राख्ने गरेको र तीर्थाटन तथा पर्यटन बढेको विषय यसमा छन्।"),
+      venue: T("Journal of Buddhist Studies (T.U.)", "जर्नल अफ बुद्धिस्ट स्टडिज (त्रि.वि.)"),
+      venueEn: "Journal of Buddhist Studies (T.U.)", issn: "3021-9973",
+      volume: "2", issue: "2", pages: "154-165", year: 2025, date: "2025-09-15",
+      doi: "10.3126/jbuddhists.v2i2.84101",
+      url: "https://www.nepjol.info/index.php/jbuddhists/article/view/84101",
+      // The journal prints the first name as "Bijaya"; Dr. Mishra's name is Vijaya/Vijay. The site says so honestly in the "Published as" row only.
+      publishedAs: "Bijaya Prasad Mishra", publishedAsNote: T("as printed in the journal", "जर्नलमा छापिएबमोजिम"), coauthors: ["Kalpana Parajuli"],
+      themeIds: []
+    },
+    {
       slug: "terai-madhesh-term", status: "published", verified: true,
       kind: "paper", genre: "history", lang: "ne",
       title: T("Historical Analysis of the Term Terai Madhesh", "तराई मधेस शब्दको ऐतिहासिक विश्लेषण"),
@@ -593,21 +610,6 @@ module.exports = {
       url: "https://www.nepjol.info/index.php/hj/article/view/46225",
       publishedAs: "Vijaya Prasad Mishra",
       themeIds: ["madhesh-history"]
-    },
-    /* ON HOLD: author printed as "Bijaya Prasad Mishra" with a co-author. Publish only after Dr. Mishra confirms it is his paper (see TO-VERIFY.md). */
-    {
-      slug: "labchi-buddhist-culture-milarepa", status: "hold", verified: false,
-      kind: "paper", genre: "history", lang: "ne",
-      title: T("Buddhist Culture of the Labchi Area and Milarepa", "लाब्छी क्षेत्रको बौद्ध संस्कृति र मिलारेपा"),
-      citeTitle: "लाब्छी क्षेत्रको बौद्ध संस्कृति र मिलारेपा",
-      summary: T("Held: summary to be written once authorship is confirmed.", "रोकिएको: लेखकत्व पुष्टि भएपछि सार लेखिनेछ।"),
-      venue: T("Journal of Buddhist Studies (T.U.)", "जर्नल अफ बुद्धिस्ट स्टडिज (त्रि.वि.)"),
-      venueEn: "Journal of Buddhist Studies (T.U.)", issn: "3021-9973",
-      volume: "2", issue: "2", pages: "154-165", year: 2025, date: "2025-09-15",
-      doi: "10.3126/jbuddhists.v2i2.84101",
-      url: "https://www.nepjol.info/index.php/jbuddhists/article/view/84101",
-      publishedAs: "Bijaya Prasad Mishra", coauthors: ["Kalpana Parajuli"],
-      themeIds: []
     }
   ],
 
@@ -619,6 +621,16 @@ module.exports = {
   // Optional: thumb "assets/img/video/<youtubeId>.jpg" + thumbW + thumbH (a credited still, 9:16 for shorts, 16:9 otherwise; without it a designed poster card is shown), themeIds.
   videos: [
     {
+      id: "swatantra-aawaj-interview", status: "published", verified: true,
+      youtubeId: "6NEFf7FfXus", format: "video", kind: "interview",
+      title: T("Interview with Dr. Vijay Mishra (Swatantra Aawaj)", "डा. विजय मिश्रसँगको अन्तर्वार्ता (स्वतन्त्र आवाज)"),
+      channel: T("Swatantra Aawaj", "स्वतन्त्र आवाज"),
+      date: "2026-12-13", duration: "25:06",
+      summary: T("An interview with Dr. Mishra on the Swatantra Aawaj channel.", "स्वतन्त्र आवाज च्यानलमा प्रसारित डा. मिश्रसँगको अन्तर्वार्ता।"),
+      credit: T("Source: Swatantra Aawaj (YouTube)", "स्रोत: स्वतन्त्र आवाज (युट्युब)"),
+      themeIds: []
+    },
+    {
       id: "everest-nepal-army-salute", status: "published", verified: true,
       youtubeId: "qxezRGb6GwU", format: "short", kind: "news",
       title: T("Salute to the Nepali Army: Dr. Vijay Mishra", "नेपाली सेनालाई स्यालुट छ - डा. विजय मिश्र"),
@@ -628,26 +640,15 @@ module.exports = {
       credit: T("Source: Everest Nepal (YouTube)", "स्रोत: एभरेस्ट नेपाल (युट्युब)"),
       themeIds: []
     },
-    /* ON HOLD: not yet confirmed to be Dr. Mishra / not yet reviewed (see TO-VERIFY.md). Read from the YouTube page on 2026-12-22. */
     {
-      id: "swatantra-aawaj-interview", status: "hold", verified: false,
-      youtubeId: "6NEFf7FfXus", format: "video", kind: "interview",
-      title: T("Dr. Vijay Mishra on confidential information, Rabi and Balen (Swatantra Aawaj)", "गोप्य सूचना खोल्दै डा. विजय मिश्र धेरैको निन्द्रा हराम हुँदै रवि बालेन बारे यस्तो बोले"),
-      channel: T("Swatantra Aawaj", "स्वतन्त्र आवाज"),
-      date: "2026-12-13", duration: "25:06",
-      summary: T("Held.", "रोकिएको।"),
-      credit: T("Source: Swatantra Aawaj (YouTube)", "स्रोत: स्वतन्त्र आवाज (युट्युब)"),
-      themeIds: []
-    },
-    {
-      id: "prime-sambadh-harkabad", status: "hold", verified: false,
+      id: "prime-sambadh-harkabad", status: "published", verified: true,
       youtubeId: "hyIAYtuPO5A", format: "video", kind: "interview",
-      title: T("What is Harkabad? Dr. Vijay Mishra (Prime Sambadh, Prime TV HD)", "के हो हर्कवाद? जसले हर्क र बालेनलाई एकै ठाउँ ल्याउँदैछः डा. विजय मिश्र"),
+      title: T("What is Harkabad? Dr. Vijay Mishra (Prime Sambadh)", "के हो हर्कवाद? डा. विजय मिश्र (प्राइम सम्वाद)"),
       channel: T("Prime TV HD", "प्राइम टिभी एचडी"),
       date: "2026-04-26", duration: "31:17",
-      summary: T("Held.", "रोकिएको।"),
+      summary: T("An interview on Prime Sambadh (Prime TV HD) about Dr. Mishra's book Harkabad.", "प्राइम टिभी एचडीको प्राइम सम्वाद कार्यक्रममा डा. मिश्रको पुस्तक हर्कवादबारे भएको अन्तर्वार्ता।"),
       credit: T("Source: Prime TV HD (YouTube)", "स्रोत: प्राइम टिभी एचडी (युट्युब)"),
-      themeIds: []
+      themeIds: ["politics-governance"]
     }
   ],
 
